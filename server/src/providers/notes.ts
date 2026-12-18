@@ -15,7 +15,8 @@ export function notesText(value: string | null | undefined): string | undefined 
     let prev;
     do { prev = s; s = s.replace(/<(script|style|head)\b[\s\S]*?<\s*\/\s*\1\b[^>]*>/gi, ''); } while (s !== prev);
     s = stripTags(s
-      .replace(/<a\b[^>]*?href\s*=\s*["']([^"']+)["'][^>]*>([\s\S]*?)<\/a\s*>/gi, (_, href: string, text: string) => {
+      // [^<>]: a link tag never runs past another '<', or many unclosed ones take cubic time.
+      .replace(/<a\b[^<>]*?href\s*=\s*["']([^"'<>]+)["'][^<>]*>([\s\S]*?)<\/a\s*>/gi, (_, href: string, text: string) => {
         const label = stripTags(text).trim();
         return !label || label === href || `mailto:${label}` === href ? label || href : `${label} (${href})`;
       })
