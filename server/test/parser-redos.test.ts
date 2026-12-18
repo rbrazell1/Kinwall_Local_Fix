@@ -57,6 +57,7 @@ test('parsers: a hostile web page or HTML notes parse quickly', () => {
   quick('recipe text', () => parseRecipeText(`a${' '.repeat(N)}b`));
   quick('event notes', () => notesText('<a'.repeat(N / 2)));
   quick('event notes scripts', () => notesText(`<b>x</b>${'<script'.repeat(N / 7)}`));
+  quick('event notes unclosed links', () => notesText(`<b>x</b>${'<a href="'.repeat(N / 9)}`));
 });
 
 test('parsers: the faster versions read the same things', () => {
@@ -65,6 +66,7 @@ test('parsers: the faster versions read the same things', () => {
   assert.equal(stripTags('<<a>b>c'), 'c');
   assert.equal(stripTags('ready in < 5 min'), 'ready in < 5 min');
   assert.equal(stripTags('a > b <i>c</i>'), 'a > b c');
+  assert.equal(notesText('<a class="x" href="https://meet.example/1?a=1&amp;b=2" target="_blank">Join</a> <a href=\'https://b.example\'>two</a>'), 'Join (https://meet.example/1?a=1&b=2) two (https://b.example)');
   assert.equal(parseEventText('Party at the Lincoln Park pavilion, 3pm', '2026-10-07').place, 'the Lincoln Park pavilion');
   const r = parseRecipeHtml(`<link rel="canonical" href="https://x.example/r">${ld('{"@type":"Recipe","name":"Tacos <b>al pastor</b>"}')}`, page);
   assert.equal(r?.name, 'Tacos al pastor');
